@@ -1,0 +1,11 @@
+# AI prices and free limits, used ONLY for the dashboard's "AI use" estimate.
+# Check current prices on the provider's pricing page and update these numbers; the pipeline
+# itself never reads them. Model names match AI_MODEL / AI_2_MODEL in .env (prefix match).
+currency: USD
+note: "Estimate from list prices in ai_prices.yaml; check the provider's billing page for the real amount."
+models:
+  gemini-3.5-flash:
+    free_requests_per_day: 20       # Gemini free tier: requests per day for this model
+  gpt-4.1-mini:
+    input_per_million: 0.40         # USD per 1M input tokens  (verify on OpenAI's pricing page)
+    output_per_million: 1.60        # USD per 1M output tokens (verify on OpenAI's pricing page)

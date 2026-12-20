@@ -1,0 +1,93 @@
+category: mobile
+cms_category: mobiles      # CMS category id (comparos-cms-web categoriesArray)
+# Schedule: set ONLY in .env (SCHEDULE_MOBILE, optional SCHEDULE_MOBILE_ARGS); see jobs/scheduler.py
+
+# Phase 4: where raw specs come from, tried in order; first success wins.
+#   91mobiles  - the product link saved at discovery (any brand, includes price + images)
+#   brand_site - official brand page, per brand in brand_sites.yaml (fallback)
+# Per-run caps, so a big catch-up (first sitemap run: ~1,400 phones) is spread over several
+# runs instead of hammering 91mobiles or the CMS in one go. Left-overs continue next run.
+limits:
+  check_per_run: 500     # CMS lookups (1-2 API calls each)
+  raw_per_run: 150       # 91mobiles product pages (3 s apart -> ~8 min)
+  push_per_run: 50       # Phase 7 drafts (each: image downloads + 2 AI calls + uploads)
+  images_per_run: 50     # Phase 7 stage 2 full image fill
+
+spec_sources: [91mobiles, brand_site]
+
+# Spec cleaning is done by scripts (label_map.yaml). The AI is a last resort only:
+#   off      - never; leftovers always go to extras
+#   fallback - only when the rules placed less than min_rules_share of a page's rows
+#              (a sign 91mobiles changed its layout); normal pages never call the AI
+#   always   - old behaviour: every leftover row goes to the AI
+# Images (watermark check, colour matching) still use the AI; that is separate.
+spec_ai:
+  mode: fallback
+  min_rules_share: 0.6
+
+# NestJS API (comparos-services/api-gateway -> admin-service), paths relative to API_BASE_URL (token: API_TOKEN, also used for image uploads).
+# Found in: api-gateway/src/admin/mobiles/mobile.public.controller.ts
+#           admin-service/src/libs/utils/model-list-query.util.ts
+cms:
+  # Phase 3 existence check. GET, no auth guard on this controller.
+  # search: every word must appear in model name, slug, or brand name/slug ("samsung s24").
+  # Send page+limit for the paged shape (limit max 100); response:
+  #   {success, message, data: {page, limit, total, totalPages, hasNextPage, data: [model...]}}
+  # Other filters: brand (id or slug, comma-separated), isUpcomming, isLatest, isPublished,
+  #   status (active|upcoming|expired), sortBy, sortOrder.
+  search_models: admin/mobiles/get-mobilemodels
+  list_brands: admin/mobiles/get-mobilebrand
+  get_model: admin/mobiles/get-singleMobileModels/{id}
+  models_by_brand: admin/mobiles/get-mobileModelBybrand/{brandId}
+  # Phase 7 (writes need a JWT): create-mobileModel (POST), update-mobileModel/{id} (PUT)
+  create_model: admin/mobiles/create-mobileModel
+  update_model: admin/mobiles/update-mobileModel/{id}
+  # false: updates send only the changed fields (backend fixed 2026-12-17, live on UAT).
+  # true:  for an old backend that rewrites brand/angleImage/otherImages on every update.
+  send_current_refs_on_update: false
+  # Phase 7 writes (details and gotchas: categories/mobile/cms_api.md)
+  create_variant: admin/mobiles/create-mobileModelVariant
+  update_variant: admin/mobiles/update-mobileModelVariant/{id}
+  variants_by_model: admin/mobiles/get-mobileVariantByModel/{modelId}
+  upload_image: admin/images/create-image        # multipart, field "file"; NOT import-image
+  update_image: admin/images/update-image/{id}   # PUT JSON, $set as-is (stores hexacode/colorName/view)
+
+# Model fields the matcher uses: name, slug, oldSlug[], brand{name,slug}, isUpcomming,
+# status, launchedAt, specs.general.alsoKnownAs.value (alias for matching).
+
+# Phase 7 publish rule (decided by the owner): the pipeline NEVER publishes.
+#   create  -> send isPublished: false explicitly (MobileModels has no default; web-service
+#              only shows isPublished: true)
+#   update  -> never send isPublished (keep the editor's choice; false would unpublish)
+#   never   -> isPublished: true in any payload; the publisher must refuse it
+publish:
+  field: isPublished
+  on_create: false
+  on_update: omit
+  # The public site still reads two old key names (merged into these in keys.yaml):
+  # the pushed specs carry a copy under the old name too.
+  mirror_keys:
+    rearCamera.shootingModes: rearCamera.rearCameraShootingModes
+    storage.internalStorage: storage.internalMemory
+
+# Phase 7 images (owner decision 2026-12-15): the brand renders in the "Design" slider of the
+# 91mobiles gallery page. Only the slider is used (not the photo grid under it: 91mobiles'
+# own photos). Each image is checked (watermark / not the product / size / duplicate).
+# Colours (owner decision 2026-12-15): the official colour list comes from Smartprix
+# ("Colors" row of its full-spec table, saved into specs.general.colours); the AI then only
+# matches each image to one of those names, with a hex code. No list found -> no colour step:
+# images go up with the plain product name and the editor sets colours when publishing.
+images:
+  source:
+    gallery_url: "{source_url}?ty=gallery"
+    selector: "section#design .slide_box img"
+  identify_colours: when_listed
+  colours_source: smartprix
+  upload_on_push: all     # push uploads every usable image (main + otherImages)
+  alt_template: "{product} - {colour}"     # "OnePlus 16 - Black"; "OnePlus 16" if no colour
+  file_template: "{product}-{colour}-{n}"  # oneplus-16-black-3.jpg; oneplus-16-3.jpg if none
+  max_per_product: 60
+  min_long_side: 400      # px: smaller than a product card (300-400 px) is rejected
+  min_short_side: 300     #   (owner decision 2026-12-15); 0 turns a limit off
+  allow_photos: true
+  min_confidence: 0.7     # AI must be at least this sure, or the image is rejected

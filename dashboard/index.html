@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product tracker</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5d6673; --faint: #8b93a0;
+  --line: #e3e6eb; --hover: #f1f3f6; --accent: #2f5bd3;
+  --s-gray: #6b7280; --s-blue: #2f6fe4; --s-slate: #64748b; --s-amber: #b7791f; --s-indigo: #5b5bd6;
+  --s-teal: #0f8a7e; --s-green: #1f8a4c; --s-orange: #c2620f; --s-red: #c73a3a;
+  --shadow: 0 1px 2px rgba(16,24,40,.05);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216; --panel: #171b21; --ink: #e8ebef; --muted: #a2abb7; --faint: #78818e;
+    --line: #262c35; --hover: #1e242c; --accent: #7aa2ff;
+    --s-gray: #9aa3af; --s-blue: #6ea3ff; --s-slate: #94a3b8; --s-amber: #e0b04f; --s-indigo: #9b9bff;
+    --s-teal: #3cc7b6; --s-green: #4fc47f; --s-orange: #f0954a; --s-red: #f07171;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+.tabs { display: flex; gap: 4px; }
+.tab { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px;
+  padding: 3px 12px; cursor: pointer; font: inherit; }
+.tab.on { color: var(--ink); border-color: var(--ink); }
+.spacer { flex: 1; }
+.meta { color: var(--faint); font-size: 12px; }
+button.ghost { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 5px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button.ghost:hover { background: var(--hover); }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; margin-top: 12px; }
+@media (max-width: 1000px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+.card h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.big { font-size: 22px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); font-size: 13px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 550;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.code { font-family: var(--mono); font-size: 12px; background: var(--hover); border-radius: 5px; padding: 1px 6px; }
+.notice { margin-top: 12px; border-radius: 10px; padding: 10px 14px; border: 1px solid; font-size: 13px; }
+.notice.warn { border-color: color-mix(in srgb, var(--s-amber) 45%, transparent); background: color-mix(in srgb, var(--s-amber) 9%, transparent); }
+.notice.bad { border-color: color-mix(in srgb, var(--s-red) 45%, transparent); background: color-mix(in srgb, var(--s-red) 8%, transparent); }
+.notice.run { border-color: color-mix(in srgb, var(--s-blue) 45%, transparent); background: color-mix(in srgb, var(--s-blue) 8%, transparent); }
+.notice ul { margin: 4px 0 0; padding-left: 18px; }
+.pbar { height: 8px; border-radius: 6px; background: color-mix(in srgb, var(--s-blue) 15%, transparent); margin: 8px 0 6px; overflow: hidden; }
+.pbar > span { display: block; height: 100%; background: var(--s-blue); border-radius: 6px; transition: width .4s; }
+.setup { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.ok { color: var(--s-green); } .no { color: var(--s-orange); }
+.funnel { display: grid; gap: 7px; }
+.fbar { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 44px; align-items: center; gap: 10px; cursor: pointer; border-radius: 6px; padding: 2px 4px; }
+.fbar:hover { background: var(--hover); }
+.fbar .lbl { font-size: 13px; color: var(--ink); }
+.fbar .lbl small { display: block; color: var(--faint); font-size: 11.5px; line-height: 1.3; }
+a.tab { display: inline-block; }
+.aigrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .aigrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .aigrid { grid-template-columns: 1fr; } }
+.aigrid h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--faint); }
+.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 2px 0; }
+.kv span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); }
+.days { display: flex; align-items: flex-end; gap: 6px; height: 56px; margin-top: 6px; }
+.days > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--faint); }
+.days i { display: block; width: 100%; max-width: 22px; background: var(--s-blue); border-radius: 3px 3px 0 0; min-height: 2px; }
+.fbar .track { height: 10px; background: var(--hover); border-radius: 5px; overflow: hidden; }
+.fbar .fill { height: 100%; border-radius: 5px; background: var(--c); min-width: 2px; }
+.fbar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.trunc { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.scroll { overflow-x: auto; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+.chip.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+input[type=search] { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; min-width: 220px; }
+.empty { color: var(--faint); padding: 18px 10px; text-align: center; }
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: none; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--panel); border-left: 1px solid var(--line);
+  overflow-y: auto; padding: 18px 20px 40px; display: none; }
+.open .drawer, .open .drawer-bg { display: block; }
+.drawer h3 { margin: 0; font-size: 17px; }
+.imgt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.imgt td { padding: 6px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.imgt img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid var(--line); }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); margin-right: 6px; }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; font-size: 13px; margin: 12px 0; }
+.kv div:nth-child(odd) { color: var(--muted); }
+.sec { margin-top: 16px; }
+.sec h4 { margin: 0 0 6px; font-size: 13px; }
+.spec { display: grid; grid-template-columns: 210px 1fr; gap: 3px 12px; font-size: 12.5px; }
+.spec .k { color: var(--muted); font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.spec .v { overflow-wrap: anywhere; }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.thumbs img { width: 72px; height: 72px; object-fit: contain; background: var(--hover); border-radius: 6px; border: 1px solid var(--line); }
+.err { color: var(--s-red); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <h1 id="title">Product tracker</h1>
+    <div class="tabs" id="tabs"></div>
+    <div class="spacer"></div>
+    <span class="meta" id="updated">Loading…</span>
+    <button class="ghost" id="refresh" type="button">Refresh</button>
+  </header>
+
+  <div id="error" class="notice bad" hidden></div>
+
+  <div class="grid4">
+    <div class="card"><h2>Next automatic update</h2><div id="next"></div></div>
+    <div class="card"><h2>Last update</h2><div id="last"></div></div>
+    <div class="card"><h2 id="totalTitle">Products we track</h2><div id="total"></div></div>
+    <div class="card"><h2>Waiting for an editor</h2><div id="attn"></div></div>
+  </div>
+
+  <div id="running"></div>
+  <div id="alerts"></div>
+  <div class="setup" id="setup"></div>
+
+  <div class="grid2">
+    <div class="card"><h2>Where every product is right now</h2><div class="funnel" id="funnel"></div></div>
+    <div class="card"><h2>Recent updates</h2><div class="scroll"><table>
+      <thead><tr><th>When</th><th>What</th><th>How it went</th><th class="num">Took</th><th>What happened</th></tr></thead>
+      <tbody id="runs"></tbody></table></div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>AI use <span class="meta" style="text-transform:none;letter-spacing:0;font-weight:400">· every request the AI helper made (tidying specs, checking photos, matching colours)</span></h2>
+    <div id="ai"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2 id="listTitle">All products</h2>
+    <div class="toolbar">
+      <div id="chips" class="row"></div>
+      <div class="spacer"></div>
+      <input type="search" id="q" placeholder="Search by name, brand or note" aria-label="Search products">
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Launch</th><th>Stage</th><th class="num">Specs filled</th><th class="num">Photos</th>
+        <th class="num">Price</th><th>Specs from</th><th>Last change</th><th>Note</th></tr></thead>
+      <tbody id="products"></tbody></table></div>
+  </div>
+</div>
+
+<div id="drawerWrap">
+  <div class="drawer-bg" id="drawerBg"></div>
+  <aside class="drawer" id="drawer" aria-label="Product details"></aside>
+</div>
+
+<script>
+// Every word an editor sees: [label, colour, one-line meaning]
+const STATUS = {
+  discovered: ["Just found", "--s-gray", "Found on 91mobiles; not yet checked against our site"],
+  new: ["New for us", "--s-blue", "Not on our site yet; its specs will be downloaded"],
+  exists: ["Already on our site", "--s-slate", "We already have it; nothing to do"],
+  needs_update: ["Launched, needs update", "--s-amber", "It launched after we added it; launch details will be updated"],
+  raw: ["Specs downloaded", "--s-indigo", "Specs fetched; being tidied into our format"],
+  clean: ["Ready to send", "--s-teal", "Specs checked; will be sent to the CMS as a draft"],
+  published: ["Draft in CMS", "--s-green", "Sent to the CMS as a hidden draft; an editor reviews and publishes it"],
+  needs_review: ["Editor check needed", "--s-orange", "Something looks wrong; open it to see the note"],
+  failed: ["Couldn't fetch", "--s-red", "Something went wrong; it is tried again on the next update"],
+};
+const VAL = { ok: ["All good", "--s-green"], warn: ["Good, with notes", "--s-amber"], bad: ["Problems found", "--s-red"] };
+const RUN = { running: ["Running", "--s-blue"], ok: ["Finished", "--s-green"], alerts: ["Finished with warnings", "--s-amber"],
+  failed: ["Stopped with an error", "--s-red"] };
+const KIND = { run: "Full update", discover: "Looking for new products", raw: "Downloading specs", clean: "Tidying specs",
+  validate: "Checking specs", push: "Sending drafts to the CMS", images: "Uploading photos", renormalize: "Fixing names" };
+const LAUNCH = { upcoming: "Coming soon", rumored: "Rumoured", launched: "Launched" };
+const SOURCE = { "91mobiles": "91mobiles" };
+const state = { data: null, cat: null, page: null, status: "", q: "", products: [] };
+
+const $ = (id) => document.getElementById(id);
+// replaceChildren() would print null/false as text: drop them first.
+const put = (node, ...kids) => node.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === "class") n.className = v; else if (k === "style") n.style.cssText = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+  return n;
+}
+function pill(map, key) {
+  const [label, c] = map[key] || [key, "--s-gray"];
+  return el("span", { class: "pill", style: `--c: var(${c})` }, label);
+}
+function safeUrl(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } }
+function link(u, text) { const s = safeUrl(u); return s ? el("a", { href: s, target: "_blank", rel: "noopener noreferrer" }, text || u) : text || ""; }
+const fmtDate = (s) => s ? new Date(s).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+function rel(s) {
+  if (!s) return "—";
+  const d = (new Date(s) - Date.now()) / 1000, a = Math.abs(d);
+  const parts = a < 60 ? `${Math.round(a)} s` : a < 3600 ? `${Math.round(a / 60)} min`
+    : a < 86400 ? `${Math.floor(a / 3600)} h ${Math.round((a % 3600) / 60)} min`
+    : `${Math.floor(a / 86400)} d ${Math.round((a % 86400) / 3600)} h`;
+  return d >= 0 ? `in ${parts}` : `${parts} ago`;
+}
+const dur = (s) => s == null ? "—" : s < 60 ? `${s.toFixed(0)} s` : s < 3600 ? `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`
+  : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} m`;
+const STAGE = { check: "Checking which ones we already have", raw: "Downloading specs", clean: "Tidying specs",
+  validate: "Checking specs", update: "Updating launched products", push: "Sending drafts to the CMS",
+  images: "Uploading photos" };
+let RUNNING = false;
+const price = (p) => p ? "₹" + Number(p).toLocaleString("en-IN") : "—";
+
+// count names from each stage -> plain words
+const WORDS = { exists: "already on our site", new: "new for us", needs_update: "launched since", needs_review: "need an editor",
+  raw: "specs downloaded", failed: "failed", clean: "ready to send", ai_failed: "AI helper failed",
+  pushed: "drafts sent", would_create: "would be sent (practice run)", would_update: "would be updated (practice run)",
+  updated: "updated", waiting_images: "waiting for photos", done: "photos done", partial: "some photos left", waiting: "waiting" };
+const said = (counts) => Object.entries(counts || {}).filter(([, v]) => v).map(([k, v]) => `${v} ${WORDS[k] || k.replace(/_/g, " ")}`).join(", ");
+function runResult(r) {
+  const s = r.summary || {}, bits = [];
+  const srcs = s.discover?.sources || [];
+  if (srcs.length) {
+    const fresh = srcs.reduce((a, x) => a + (x.new || 0), 0);
+    bits.push(`Looked at 91mobiles: ${fresh} new found`);
+  }
+  if (s.discover?.gone_count) bits.push(`${s.discover.gone_count} no longer listed there`);
+  if (s.check?.error) bits.push(s.check.error.startsWith("skipped") ? "Did not check our site (not connected)" : "Could not check our site");
+  else if (s.check?.counts && said(s.check.counts)) bits.push("Our site: " + said(s.check.counts));
+  for (const [st, name] of [["raw", "Specs"], ["clean", "Tidying"], ["validate", "Checks"], ["push", "CMS"], ["images", "Photos"]])
+    if (s[st]?.counts && said(s[st].counts)) bits.push(`${name}: ${said(s[st].counts)}`);
+  if (s.push?.skipped) bits.push("Nothing sent to the CMS (not connected)");
+  if (r.error) bits.push("Error: " + r.error);
+  return bits.join(" · ") || "Nothing new to do";
+}
+
+function render() {
+  const d = state.data; if (!d) return;
+  const c = d.categories.find((x) => x.name === state.cat);
+  if (!c) { $("next").textContent = "This category isn't set up."; return; }
+  const pg0 = state.page || {};
+  $("title").textContent = `${pg0.title || c.name}: product tracker`;
+  document.title = `${pg0.title || c.name} · Product tracker`;
+  $("totalTitle").textContent = `${pg0.title || "Products"} we track`;
+  $("listTitle").textContent = state.status ? `${STATUS[state.status][0]}` : `All ${(pg0.title || "products").toLowerCase()}`;
+  put($("tabs"), ...(d.pages || []).length > 1 ? d.pages.map((x) =>
+    el("a", { class: "tab" + (x.name === c.name ? " on" : ""), href: "/" + x.path }, x.title)) : []);
+
+  // Next run
+  const sc = c.schedule;
+  put($("next"), 
+    sc.next_run ? el("div", { class: "big" }, rel(sc.next_run)) : el("div", { class: "big" }, "—"),
+    el("div", { class: "sub" }, sc.next_run ? `${fmtDate(sc.next_run)} · ${sc.env} = ${sc.expression}` : `No schedule: ${sc.env} is not set in .env`),
+    el("div", { class: "row", style: "margin-top:8px" },
+      sc.installed ? el("span", { class: "pill", style: "--c: var(--s-green)" }, "Runs by itself")
+                   : el("span", { class: "pill", style: "--c: var(--s-orange)" }, "Not switched on: started by hand")));
+
+  // Last run
+  const lr = c.last_run;
+  put($("last"), ...(lr ? [
+    el("div", { class: "row" }, el("span", { class: "big" }, rel(lr.finished_at || lr.started_at)), pill(RUN, lr.status)),
+    el("div", { class: "sub" }, `${KIND[lr.kind] || lr.kind} · ${lr.trigger === "cron" ? "automatic" : "started by hand"} · took ${dur(lr.duration_s)}`),
+    c.last_full_run && c.last_full_run.id !== lr.id
+      ? el("div", { class: "sub" }, `Last full update ${rel(c.last_full_run.finished_at)}`) : null,
+  ] : [el("div", { class: "big" }, "Never"), el("div", { class: "sub" }, "Nothing has run yet")]));
+
+  // Totals
+  const counts = c.counts || {}, total = Object.values(counts).reduce((a, b) => a + b, 0);
+  put($("total"), el("div", { class: "big" }, total),
+    el("div", { class: "sub" }, `${counts.published || 0} drafts in CMS · ${counts.clean || 0} ready to send · ${counts.exists || 0} already on our site`));
+
+  // Attention
+  const attn = [["needs_review", counts.needs_review], ["failed", counts.failed], ["needs_update", counts.needs_update]];
+  const attnTotal = attn.reduce((a, [, n]) => a + (n || 0), 0);
+  put($("attn"), el("div", { class: "big" }, attnTotal),
+    el("div", { class: "row", style: "margin-top:6px" }, ...attn.filter(([, n]) => n).map(([k, n]) =>
+      el("button", { class: "chip", type: "button", onclick: () => setStatus(k) }, `${STATUS[k][0]}: ${n}`))),
+    attnTotal ? null : el("div", { class: "sub" }, "Nothing needs an editor right now"));
+
+  // Running / alerts / setup
+  const cr = c.current_run;
+  RUNNING = !!cr;
+  const pg = cr?.progress || {};
+  const doneStages = Object.entries(pg.stages || {}).map(([k, v]) => `${STAGE[k] || k}: ${v.done} in ${dur(v.seconds)}`);
+  const pct = pg.total ? Math.round(100 * (pg.done || 0) / pg.total) : null;
+  const etaAt = pg.eta_at ? new Date(pg.eta_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null;
+  put($("running"), ...(cr ? [el("div", { class: "notice run" },
+    el("strong", {}, `${KIND[cr.kind] || cr.kind} is running`), ` · started ${rel(cr.started_at)}`,
+    pg.stage ? el("div", {},
+      el("div", { class: "pbar" }, el("span", { style: `width:${pct || 0}%` })),
+      `${STAGE[pg.stage] || pg.stage}: ${(pg.done || 0) + 1} of ${pg.total}`,
+      pg.item ? ` · now on: ${pg.item}` : "",
+      ` · running for ${dur(pg.elapsed_seconds)}`,
+      pg.eta_seconds != null ? ` · about ${dur(pg.eta_seconds)} left${etaAt ? ` (done around ${etaAt})` : ""}` +
+        (pg.eta_source === "last run" ? ", guessed from the last update" : "") : " · working out time left…")
+      : el("div", { class: "sub" }, "Moving to the next step…"),
+    doneStages.length ? el("div", { class: "sub" }, "Already done: " + doneStages.join(" · ")) : null)] : []));
+  const stale = c.runs.find((r) => r.stale);
+  const al = [...(lr?.alerts || [])];
+  if (stale) al.push(`An update that started ${rel(stale.started_at)} never finished (it crashed or was stopped).`);
+  if (!sc.expression) al.push(`Automatic updates are off: set ${sc.env} in .env to give this category a schedule.`);
+  else if (!sc.scheduler_installed) al.push("Automatic updates aren't switched on yet: run \"python -m jobs.scheduler install\" once on this machine.");
+  if (c.images?.images_left) al.push(`${c.images.images_left} drafts in the CMS are still missing some photos (tech: ${c.images.command}).`);
+  put($("alerts"), ...(al.length ? [el("div", { class: lr?.status === "failed" ? "notice bad" : "notice warn" },
+    el("strong", {}, "Things to know"), el("ul", {}, ...al.map((a) => el("li", {}, a))))] : []));
+  const s = d.setup, mark = (ok) => el("span", { class: ok ? "ok" : "no" }, ok ? "✓" : "✗");
+  put($("setup"),
+    el("span", {}, mark(s.cms_configured), s.cms_configured ? " Connected to our CMS" : " Not connected to our CMS"),
+    el("span", {}, mark(s.ai_configured), s.ai_configured ? " AI helper on (checks photos, tidies specs)" : " AI helper off"));
+
+  // Funnel
+  const max = Math.max(1, ...Object.values(counts));
+  put($("funnel"), ...d.status_order.map((k) => {
+    const n = counts[k] || 0, [label, col, meaning] = STATUS[k];
+    return el("div", { class: "fbar", role: "button", tabindex: "0", title: `Show "${label}" in the list below`,
+        onclick: () => setStatus(k), onkeydown: (e) => e.key === "Enter" && setStatus(k) },
+      el("span", { class: "lbl" }, label, el("small", {}, meaning)),
+      el("span", { class: "track" }, el("span", { class: "fill", style: `--c: var(${col}); width:${n ? (100 * n / max).toFixed(1) : 0}%; display:block` })),
+      el("span", { class: "n" }, n));
+  }));
+
+  // Runs
+  put($("runs"), ...(c.runs.length ? c.runs.slice(0, 10).map((r) => el("tr", {},
+    el("td", {}, fmtDate(r.started_at), el("div", { class: "meta" }, r.trigger === "cron" ? "automatic" : "by hand")),
+    el("td", {}, KIND[r.kind] || r.kind),
+    el("td", {}, pill(RUN, r.stale ? "failed" : r.status)),
+    el("td", { class: "num" }, dur(r.duration_s)),
+    el("td", { class: "trunc", title: runResult(r) }, runResult(r) + (r.ai_calls ? ` · AI: ${r.ai_calls} requests` : "")))) :
+    [el("tr", {}, el("td", { colspan: 5, class: "empty" }, "Nothing has run yet"))]));
+
+  renderAI(d.ai_use);
+
+  // Status chips
+  const chips = [["", "Everything", total], ...d.status_order.filter((k) => counts[k]).map((k) => [k, STATUS[k][0], counts[k]])];
+  put($("chips"), ...chips.map(([k, label, n]) =>
+    el("button", { class: "chip" + (state.status === k ? " on" : ""), type: "button", onclick: () => setStatus(k) }, `${label} ${n}`)));
+}
+
+const PURPOSE = { "spec cleaning": "Tidying specs", "image check": "Checking photos (watermarks)",
+  "colour matching": "Matching photos to colours", other: "Other" };
+function money(x, cur) { return x == null ? "—" : (cur === "USD" ? "$" : "") + (x < 0.01 && x > 0 ? x.toFixed(4) : x.toFixed(2)) + (cur === "USD" ? "" : " " + cur); }
+function renderAI(a) {
+  if (!a || a.error) { put($("ai"), el("div", { class: "sub" }, a?.error ? "AI use couldn't be read: " + a.error : "No AI use recorded yet")); return; }
+  const t = a.today, m30 = a.last_30_days, cur = a.currency;
+  const kv = (k, v) => el("div", { class: "kv" }, el("span", { class: "sub" }, k), el("span", {}, v));
+  const limits = (a.daily_limits || []).map((l) => {
+    const left = Math.max(0, l.limit - l.used), pct = Math.min(100, Math.round(100 * l.used / l.limit));
+    return el("div", { style: "margin-bottom:8px" },
+      el("div", { class: "sub" }, `${l.model}: ${l.used} of ${l.limit} free requests used today`),
+      el("div", { class: "pbar" }, el("span", { style: `width:${pct}%;${left ? "" : "background:var(--s-red)"}` })),
+      el("div", { class: "meta" }, left ? `${left} left today` : "Free limit used up for today (resets tomorrow)"));
+  });
+  const purposes = Object.entries(t.by_purpose || {});
+  const models = Object.entries(m30.by_model || {});
+  const maxDay = Math.max(1, ...a.days.map((x) => x.calls));
+  put($("ai"), el("div", { class: "aigrid" },
+    el("div", {}, el("h3", {}, "Today"),
+      el("div", { class: "big" }, t.calls), el("div", { class: "sub" }, `AI requests · ${t.failed} failed` +
+        (t.limit_hits ? ` (${t.limit_hits} hit the limit)` : "")),
+      el("div", { style: "margin-top:8px" }, ...limits),
+      kv("Photos sent to the AI", t.images), kv("Estimated cost today", money(t.cost, cur))),
+    el("div", {}, el("h3", {}, "What the AI did today"),
+      ...(purposes.length ? purposes.map(([k, v]) => kv(PURPOSE[k] || k, v.failed ? `${v.calls} (${v.failed} failed)` : v.calls))
+                          : [el("div", { class: "sub" }, "Nothing yet today")])),
+    el("div", {}, el("h3", {}, "Last 7 days"),
+      el("div", { class: "days" }, ...a.days.map((x) => el("div", { title: `${x.date}: ${x.calls} requests, ${x.failed} failed` },
+        el("span", {}, x.calls || ""), el("i", { style: `height:${Math.round(40 * x.calls / maxDay)}px;${x.failed && x.failed === x.calls ? "background:var(--s-red)" : ""}` }),
+        el("span", {}, new Date(x.date + "T00:00").toLocaleDateString([], { weekday: "short" })))))),
+    el("div", {}, el("h3", {}, "Last 30 days, by AI model"),
+      ...(models.length ? models.map(([k, v]) => kv(k, `${v.calls} req · ${money(v.cost, cur)}`))
+                        : [el("div", { class: "sub" }, "No AI use yet")]),
+      kv("Total estimated cost", money(m30.cost, cur)),
+      el("div", { class: "meta", style: "margin-top:6px" }, a.prices_note || ""))));
+}
+
+function renderProducts() {
+  const rows = state.products;
+  put($("products"), ...(rows.length ? rows.map((p) => el("tr", { class: "click", onclick: () => openProduct(p.id) },
+    el("td", {}, el("div", {}, p.model_name), el("div", { class: "meta" }, p.brand)),
+    el("td", {}, LAUNCH[p.launch_status] || p.launch_status || "—", p.launch_date ? el("div", { class: "meta" }, fmtDay(p.launch_date)) : null),
+    el("td", {}, pill(STATUS, p.status)),
+    el("td", { class: "num" }, p.keys_filled ?? (p.raw_rows ? `${p.raw_rows} raw` : "—")),
+    el("td", { class: "num" }, p.images || "—"),
+    el("td", { class: "num" }, price(p.price)),
+    el("td", {}, p.spec_source || "—"),
+    el("td", { title: fmtDate(p.updated_at) }, rel(p.updated_at)),
+    el("td", { class: "trunc" + (p.status === "failed" ? " err" : ""), title: p.error_message || "" }, p.error_message || ""))) :
+    [el("tr", {}, el("td", { colspan: 9, class: "empty" }, "Nothing here"))]));
+}
+
+const IMG = { pending: ["Not checked yet", "--s-gray"], ok: ["Good to use", "--s-green"], rejected: ["Not used", "--s-red"] };
+const UPL = { pending: ["Not uploaded", "--s-gray"], uploaded: ["In our gallery", "--s-green"], failed: ["Upload failed", "--s-red"] };
+const fmtDay = (s) => s ? new Date(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+function setStatus(k) { state.status = state.status === k ? "" : k; render(); loadProducts(); }
+
+async function getJSON(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function findPage() {
+  const pages = await getJSON("/api/categories");
+  const here = location.pathname.replace(/^\/+|\/+$/g, "");
+  state.page = pages.find((p) => p.path === here) || pages[0];
+  state.cat = state.page?.name;
+}
+async function loadSummary() {
+  try {
+    if (!state.cat) await findPage();
+    state.data = await getJSON("/api/summary?category=" + encodeURIComponent(state.cat));
+    $("error").hidden = true;
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString() + (RUNNING ? " · refreshes every 5 s" : " · refreshes every 30 s");
+    render();
+  } catch (e) { $("error").hidden = false; $("error").textContent = "Couldn't load the page: " + e.message; }
+}
+let pTimer;
+async function loadProducts() {
+  if (!state.cat) return;
+  const qs = new URLSearchParams({ category: state.cat });
+  if (state.status) qs.set("status", state.status);
+  if (state.q) qs.set("q", state.q);
+  try { state.products = await getJSON("/api/products?" + qs); renderProducts(); }
+  catch (e) { put($("products"), el("tr", {}, el("td", { colspan: 9, class: "empty err" }, "Couldn't load the list: " + e.message))); }
+}
+
+async function openProduct(id) {
+  const d = $("drawer");
+  put(d, el("div", { class: "sub" }, "Loading…"));
+  document.body.classList.add("open");
+  let p;
+  try { p = await getJSON("/api/product/" + id); } catch (e) { put(d, el("div", { class: "err" }, e.message)); return; }
+  const cd = p.clean_data || {}, rd = p.raw_data || {};
+  const kv = [["Stage", el("span", {}, pill(STATUS, p.status), el("div", { class: "meta" }, (STATUS[p.status] || [])[2] || ""))],
+    ["Brand", p.brand], ["Launch", `${LAUNCH[p.launch_status] || p.launch_status || "—"}${p.launch_date ? " · " + fmtDay(p.launch_date) : ""}`],
+    ["Launch price", price(p.price)], ["Specs from", p.spec_source || "—"],
+    ["Colours from", cd.colour_source ? link(cd.colour_source, "Smartprix") : "—"],
+    ["Tidied by", !p.ai_provider ? "—" : p.ai_provider === "rules" ? "our rules" : "our rules + AI helper"],
+    ["In our CMS", p.cms_product_id ? `Yes (draft id ${p.cms_product_id})` : "Not yet"],
+    ["Found on", link(p.source_url, "91mobiles page")], ["Spec page", rd.spec_url ? link(rd.spec_url, "open") : "—"],
+    ["Last change", fmtDate(p.updated_at)]];
+  const kids = [
+    el("div", { class: "row" }, el("h3", {}, p.model_name), el("div", { class: "spacer" }),
+      el("button", { class: "ghost", type: "button", onclick: closeDrawer }, "Close")),
+    p.error_message ? el("div", { class: p.status === "failed" ? "notice bad" : "notice warn" }, p.error_message) : null,
+    el("div", { class: "kv" }, ...kv.flatMap(([k, v]) => [el("div", {}, k), el("div", {}, v)])),
+  ];
+  const imgs = (cd.images || rd.images || []).map(safeUrl).filter(Boolean);
+  const ir = p.image_rows || [];
+  if (ir.length) {
+    const up = ir.filter((i) => i.upload_status === "uploaded").length, ok = ir.filter((i) => i.check_status === "ok").length;
+    kids.push(el("div", { class: "sec" },
+      el("h4", {}, `Photos: ${ok} good to use, ${up} in our gallery, ${ir.filter((i) => i.check_status === "rejected").length} not used`),
+      el("table", { class: "imgt" }, el("tbody", {}, ...ir.map((i) => el("tr", {},
+        el("td", {}, safeUrl(i.source_url) ? el("a", { href: safeUrl(i.source_url), target: "_blank", rel: "noopener noreferrer" },
+          el("img", { src: safeUrl(i.source_url), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })) : ""),
+        el("td", {}, pill(IMG, i.check_status), i.check_reason ? el("div", { class: "meta err" }, i.check_reason) : null),
+        el("td", {}, i.colour ? el("span", { class: "row" },
+            i.hexacode ? el("span", { class: "swatch", style: `background:${/^#[0-9a-f]{6}$/i.test(i.hexacode) ? i.hexacode : "transparent"}` }) : null,
+            `${i.colour}${i.colour_suggested ? " (AI guess)" : ""}`) : "—",
+          i.hexacode ? el("div", { class: "meta code" }, i.hexacode) : null),
+        el("td", {}, i.view || "—", i.role === "main" ? el("div", { class: "meta" }, "main photo") : null),
+        el("td", {}, pill(UPL, i.upload_status), i.error ? el("div", { class: "meta err" }, i.error) : null)))))));
+  } else if (imgs.length) kids.push(el("div", { class: "sec" }, el("h4", {}, `Photos (${imgs.length})`),
+    el("div", { class: "thumbs" }, ...imgs.slice(0, 12).map((u) => el("a", { href: u, target: "_blank", rel: "noopener noreferrer" },
+      el("img", { src: u, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }))))));
+  const val = cd.validation;
+  if (val) kids.push(el("div", { class: "sec" },
+    el("h4", {}, "Spec check ", pill(VAL, val.ok ? (val.warnings ? "warn" : "ok") : "bad"),
+      el("span", { class: "meta" }, `  ${val.errors} must fix · ${val.warnings} worth a look · checked ${fmtDate(val.checked_at)}`)),
+    val.issues.length ? el("ul", {}, ...val.issues.map((i) => el("li", { class: i.severity === "error" ? "err" : "" },
+      el("span", { class: "code" }, i.field), " ", i.message))) : el("div", { class: "sub" }, "Everything looks right")));
+  if (cd.problems?.length) kids.push(el("div", { class: "sec" }, el("h4", {}, "Problems while tidying"),
+    el("ul", {}, ...cd.problems.map((x) => el("li", { class: "err" }, x)))));
+  for (const [sec, keys] of Object.entries(cd.specs || {})) kids.push(el("div", { class: "sec" },
+    el("h4", {}, `${sec} (${Object.keys(keys).length})`),
+    el("div", { class: "spec" }, ...Object.entries(keys).flatMap(([k, v]) =>
+      [el("div", { class: "k" }, k), el("div", { class: "v" }, `${v.value}${v.unit ? " " + v.unit : ""}`)]))));
+  if (cd.extras?.length) kids.push(el("div", { class: "sec" }, el("h4", {}, `Extra details with no CMS field (${cd.extras.length})`),
+    el("div", { class: "spec" }, ...cd.extras.flatMap((x) => [el("div", { class: "k" }, `${x.section} / ${x.label}`), el("div", { class: "v" }, x.value)]))));
+  if (!cd.specs && rd.sections) kids.push(el("div", { class: "sec" }, el("h4", {}, `Specs as downloaded (${rd.row_count} rows)`),
+    ...rd.sections.map((s) => el("div", { class: "sec" }, el("h4", {}, s.title),
+      el("div", { class: "spec" }, ...s.rows.flatMap((r) => [el("div", { class: "k" }, r.label), el("div", { class: "v" }, r.value)]))))));
+  put(d, ...kids);
+}
+function closeDrawer() { document.body.classList.remove("open"); }
+$("drawerBg").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+$("refresh").addEventListener("click", () => { loadSummary(); loadProducts(); });
+$("q").addEventListener("input", (e) => { state.q = e.target.value.trim(); clearTimeout(pTimer); pTimer = setTimeout(loadProducts, 250); });
+
+(async () => { await loadSummary(); await loadProducts(); })();
+// every 30 s; every 5 s while a run is in progress (live ETA)
+let tick = 0;
+setInterval(() => {
+  tick += 5;
+  if (RUNNING || tick % 30 === 0) loadSummary();
+  if (tick % 30 === 0 && !document.body.classList.contains("open")) loadProducts();
+}, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compares-imagetools"
+version = "0.1.0"
+description = "Reusable product-image tools: imagecheck (is this image usable?) and imagekit (identify colour/view/hex, upload to a gallery)."
+requires-python = ">=3.9"
+dependencies = [
+  "httpx>=0.27",
+  "openai>=1.30",
+  "pillow>=10",
+]
+
+[tool.setuptools]
+packages = ["imagevision", "imagecheck", "imagekit"]

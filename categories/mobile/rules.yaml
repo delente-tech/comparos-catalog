@@ -1,0 +1,76 @@
+# Phase 6 validation rules for mobiles.
+#
+# severity: error   -> product goes to needs_review (an editor must look before it is pushed)
+#           warning -> product stays clean; the warning is shown to editors in the dashboard/CMS
+#
+# Upcoming phones: their specs are often incomplete or rumoured, so "required" misses are
+# warnings for them instead of errors. Range checks apply to everyone.
+
+# All phones are kept (smartphones AND keypad/feature phones); only tablets are excluded
+# (owner decision, 2026-12-15). Keypad phones often list no chipset, camera or storage,
+# so those keys are required only for smartphones.
+required:
+  # section.key that must be filled for EVERY phone (keys.yaml names)
+  - keySpecs.battery
+  - keySpecs.display
+  - display.screenSize
+  - battery.batteryCapacity
+required_smartphone:
+  # also required when the screen is at least feature_phone_max_screen inches
+  - keySpecs.processor
+  - keySpecs.ram
+  - keySpecs.rearCamera
+  - performance.chipset
+  - display.screenResolution
+  - rearCamera.rearCameraResolution
+  - storage.internalMemory
+feature_phone_max_screen: 4     # screens under 4" = keypad / feature phone
+required_severity: off               # missing specs never hold a phone back and add no note:
+required_upcoming_severity: off      # editors verify every draft anyway (owner, 2026-12-15)
+
+images:
+  min_count: 1                  # fewer -> error (launched) / warning (upcoming)
+  check_reachable: 1            # how many images per product to request (HEAD); 0 = skip
+  allowed_schemes: [https]
+
+price:
+  min: 300                      # INR; outside -> error
+  max: 500000
+  missing_launched: off         # 91mobiles has no MRP; editors set prices (no store prices)
+
+# Numeric ranges (value as stored, in the key's unit; RAM/storage are compared in GB even when
+# stored in MB or TB). Wide enough for keypad phones (1.77" screens, 800 mAh, 4 MB storage,
+# 0.08 MP cameras) and rugged phones (34 mm thick, 400 g), still catching obvious mistakes.
+ranges:
+  battery.batteryCapacity:          {min: 300,  max: 25000}   # rugged phones go past 20000
+  display.screenSize:               {min: 1,    max: 8.5}     # keypad ~1.8"; foldables' inner ~8"
+  keySpecs.ram:                     {min: 0.001, max: 32}   # GB; keypad phones: a few MB
+  storage.internalMemory:           {min: 0.001, max: 2048} # GB; keypad phones: a few MB
+  rearCamera.rearCameraResolution:  {min: 0.01, max: 250}   # VGA 0.08 MP; tiny helper sensors ~0.03 MP
+  frontCamera.frontCameraResolution: {min: 0.01, max: 100}
+  rearCamera.cameraResolutionSecondary: {min: 0.01, max: 250}
+  display.refreshRate:              {min: 50,   max: 240}
+  display.pixelDensity:             {min: 60,   max: 700}
+  display.brightness:               {min: 200,  max: 15000, severity: warning}
+  display.screenToBodyRatioCalculated: {min: 5, max: 100}   # keypad phones ~15-25%
+  design.weight:                    {min: 30,   max: 700}   # rugged phones ~400-600 g
+  design.thickness:                 {min: 4,    max: 45}      # rugged phones ~30-35 mm
+  design.height:                    {min: 60,   max: 200}     # folded flips ~85 mm
+  design.width:                     {min: 30,   max: 160}     # keypad ~45 mm; unfolded book foldables
+  network.sim1:                     {min: 2,    max: 5}
+  network.sim2:                     {min: 2,    max: 5}
+
+# keySpecs summary values must equal the detailed value they were derived from.
+same_value:
+  - [keySpecs.battery, battery.batteryCapacity]
+  - [keySpecs.display, display.screenSize]
+  - [keySpecs.rearCamera, rearCamera.rearCameraResolution]
+  - [keySpecs.frontCamera, frontCamera.frontCameraResolution]
+
+# Pixel density stated vs computed from resolution + screen size; differing by more than
+# this fraction usually means one of the three values is wrong.
+ppi_tolerance: 0.08
+
+text:
+  max_length: 1500              # longer text values -> warning (likely scraped junk)
+  placeholder: "^(n/?a|na|tba|tbd|not available|unknown|-+|\\?)$"   # -> warning

@@ -1,0 +1,68 @@
+# Phase 4: official brand pages (India sites). Schema: sources/brand_page.py
+# Keys are the brand as stored in product_ingest (lowercase).
+# Only brands whose pages are plain HTML and allowed by robots.txt are listed.
+#
+# Not configured yet:
+#   xiaomi / redmi / poco - mi.com returns 403 to our bot; not worked around
+#   samsung, apple, motorola, tecno, lava, iqoo, realme, nothing - robots allow; selectors TODO
+#   prices: OPPO and vivo load prices with JavaScript, so launch_price stays empty for now
+
+# --- 91mobiles: used for every brand (config.yaml spec_sources), via the saved product link.
+91mobiles:
+  page_name: {ld_json: name}          # proper product name, e.g. "vivo X500"
+  find:
+    url_pattern: '^https://www\.91mobiles\.com/(?P<slug>[^/?#]+)-price-in-india$'
+  spec:
+    section: '#ProductPage-specs table.key-specs-info'
+    section_title: h3.key-spec-ttl
+    row: ':scope > tbody > tr'
+    label: td.spl_heading
+    value: td.spl_text
+    drop_lines: ['^Expand$', '^Collapse$', '^View Details?$']
+  images:
+    - {page: spec, ld_json: image}          # the product's own pictures (JSON-LD), not thumbnails
+  # Price (owner rule, 2026-12-16): NEVER store/affiliate prices (Amazon, Flipkart...). 91mobiles has
+  # no MRP field: its headline price, summary and offers.* page data are the store prices. Only an
+  # "Expected Price ₹..." it states itself is used; otherwise no price (the CMS gets 0, editors set it).
+  price:
+    - {page: spec, regex: '(?is)Expected\s+Price[^₹<]{0,40}(?:<[^>]*>[^₹<]{0,40}){0,6}₹\s?([\d,]{4,})'}
+
+# --- Official brand sites (fallback) -----------------------------------------
+oppo:
+  find:
+    sitemap: https://www.oppo.com/in/sitemap.xml
+    url_pattern: '^https://www\.oppo\.com/in/smartphones/series-[^/]+/(?P<slug>[^/]+)/specs/$'
+  spec:
+    section: div.param-detail-item
+    section_title: .item-left-heading
+    row: div.item-right-list
+    label: p.key
+    value: p.value
+  pages:
+    overview: {replace: ["/specs/", "/"]}
+  images:
+    - {page: overview, meta: "og:image"}
+  price:
+    - {page: overview, regex: '₹\s?([\d,]{4,})'}
+
+vivo:
+  find:
+    # The India sitemap lags behind launches, so fall back to building the URL from the name.
+    sitemap: https://www.vivo.com/in/sitemap.xml
+    url_pattern: '^https://www\.vivo\.com/in/products/param/(?P<slug>[^/?#]+)$'
+    url_template: https://www.vivo.com/in/products/param/{slug}
+  verify_name: {selector: "div.product-nav-bar", attr: data-name}
+  spec:
+    section: li.parameter-item
+    section_title: h2.parameter-title
+    row: li.attr-item
+    label: p.attr-item-name
+    value: .attr-item-text
+  pages:
+    # Title must name this phone: vivo's own Gallery link for V80 opens the V80 Lite gallery.
+    gallery: {template: "https://www.vivo.com/in/products/picture/{slug}", verify_title: '\s*gallery\s*$'}
+  images:
+    # images are lazy-loaded (empty src), so read the URLs from the page source
+    - {page: gallery, regex: 'https://[^"''\s]*/Picture_library/[^"''\s]*/zip/img/pc\d+\.jpg'}
+  price:
+    - {page: spec, regex: '₹\s?([\d,]{4,})'}

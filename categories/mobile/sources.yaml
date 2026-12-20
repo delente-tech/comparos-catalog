@@ -1,0 +1,48 @@
+# Phase 2: discovery sources (brand, model name and launch status only).
+# Each source is fetched ONCE per run. See sources/listing_page.py for the schema.
+# 91mobiles names always start with the brand ("Xiaomi Redmi Note 17 Pro 5G").
+sources:
+  - name: 91mobiles_upcoming
+    type: listing_page
+    url: https://www.91mobiles.com/list-of-phones/upcoming-mobiles-in-india
+    launch_status: upcoming
+    selectors:
+      item: "article.listing"
+      name: "div.widget_lst_head h2 a"
+      link: "div.widget_lst_head h2 a"
+      launch_date: "div.pub_dte"        # e.g. "To be announced on 07 Jan, 2027"
+      status: "span.status-tag"
+    status_map: {upcoming: upcoming, rumored: rumored, rumoured: rumored, launched: launched}
+
+  - name: 91mobiles_latest
+    type: listing_page
+    url: https://www.91mobiles.com/list-of-phones/latest-mobiles-in-india
+    launch_status: launched
+    selectors:
+      item: "article.listing"
+      name: "div.widget_lst_head h2 a"
+      link: "div.widget_lst_head h2 a"
+      launch_date: "div.pub_dte"        # e.g. "Release Date: 06 Oct, 2026"
+
+  # Full catalogue: 91mobiles' own sitemaps (listed in its robots.txt). Two requests give every
+  # phone page (~1,100 launched + ~350 upcoming). Brand and a readable name come from the URL
+  # slug; the proper name is read from the product page at raw fetch. A phone found by both a
+  # listing page and a sitemap is one row (same product URL).
+  # Moving from the upcoming to the launched sitemap = launch -> re-checked against the CMS.
+  - name: 91mobiles_sitemap_launched
+    type: sitemap
+    url: https://www.91mobiles.com/sitemap/mobilelist_forgoogle.xml
+    launch_status: launched
+    url_pattern: '^https://www\.91mobiles\.com/(?P<slug>[^/?#]+)-price-in-india$'
+    exclude_slug: '(^|-)(pad|ipad|matepad|omnipad|slate|tab|tablet|watch|band|buds|book|laptop)(-|$)'
+    slug_prefixes: {ai-plus: ai+, ai: ai+}
+    min_results: 500
+
+  - name: 91mobiles_sitemap_upcoming
+    type: sitemap
+    url: https://www.91mobiles.com/sitemap/mobilelist_upcom_forgoogle.xml
+    launch_status: upcoming
+    url_pattern: '^https://www\.91mobiles\.com/(?P<slug>[^/?#]+)-price-in-india$'
+    exclude_slug: '(^|-)(pad|ipad|matepad|omnipad|slate|tab|tablet|watch|band|buds|book|laptop)(-|$)'
+    slug_prefixes: {ai-plus: ai+, ai: ai+}
+    min_results: 100

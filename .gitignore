@@ -1,0 +1,13 @@
+.env
+data/
+imagekit.db
+ingest.db
+.venv/
+__pycache__/
+*.egg-info/
+logs/
+*.db
+*.db-journal
+.pytest_cache/
+.claude/settings.local.json
+.DS_Store

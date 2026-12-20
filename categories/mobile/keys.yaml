@@ -1,0 +1,253 @@
+# Mobile spec keys, generated from comparos-cms-web/pages/_handler.js
+# (mobileModelsSpecifications + newmobileSpecsSuggestionKeys + mobileSpecsSuggestionUnit).
+# Stored in MobileModels.specs as  specs[section][key] = {value: string, unit: string}.
+#
+#   type:     number | text   (the CMS form's input type)
+#   unit:     default unit for number keys (from the CMS unit list); text keys have none
+#   priority: read directly by the public site (comparos-web): cards, filters, compare.
+#             AI cleaning must try hardest to fill these.
+#   fill: false -> editor-only, never filled by the pipeline
+#
+#   aliases:  duplicate CMS form keys merged into this one. The pipeline writes only the
+#             canonical key; aliases are for mapping source labels / reading existing products.
+#             (keySpecs intentionally repeats a few headline values from other sections.)
+#
+# Seen in comparos-web but NOT in the CMS form (entered as custom keys?):
+#   rearCamera.rearCamera, frontCamera.frontCamera, keySpecs.starRating
+
+sections:
+  keySpecs:
+    label: "Key Specs"
+    keys:
+      meta: {label: "Meta", type: text, fill: false}
+      battery: {label: "Battery", type: number, unit: "mAh", priority: true}
+      display: {label: "Display", type: number, unit: "inch", priority: true}
+      frontCamera: {label: "Front Camera", type: number, unit: "MP", priority: true}
+      rearCamera: {label: "Rear Camera", type: number, unit: "MP", priority: true}
+      ram: {label: "RAM", type: number, unit: "GB", priority: true}
+      operatingSystem: {label: "Operating System", type: text}
+      customUi: {label: "Custom Ui", type: text}
+      processor: {label: "Processor", type: text, priority: true}
+  general:
+    label: "General"
+    keys:
+      launchDate: {label: "Launch Date", type: text, priority: true}
+      colours: {label: "Colours", type: text}
+      osUpdates: {label: "OS Updates", type: text}
+      securityUpdates: {label: "Security Updates", type: text}
+      softwareSupport: {label: "Software Support", type: text}
+      multiLanguages: {label: "Multi Languages", type: text}
+      applications: {label: "Applications", type: text}
+      instantMessaging: {label: "Instant Messaging", type: text}
+      alsoKnownAs: {label: "Also Known As", type: text}
+      gamingPhones: {label: "Gaming Phones", type: text}
+      java: {label: "Java", type: text}
+  performance:
+    label: "Performance"
+    keys:
+      graphicsGpu: {label: "Graphics GPU", type: text, aliases: [graphics]}
+      coProcessor: {label: "Co Processor", type: text}
+      ramType: {label: "RAM Type", type: text}
+      architecture: {label: "Architecture", type: text}
+      chipset: {label: "Chipset", type: text, priority: true}
+      processor: {label: "Processor", type: text, priority: true}
+      fabrication: {label: "Fabrication", type: text}
+      antutuScore: {label: "AnTuTu Score", type: number}
+      coolingTechnology: {label: "Cooling Technology", type: text}
+  display:
+    label: "Display"
+    keys:
+      aspectRatio: {label: "Aspect Ratio", type: text}
+      bezelLessDisplay: {label: "Bezel Less Display", type: text}
+      displayType: {label: "Display Type", type: text, priority: true}
+      flip: {label: "Flip", type: text}
+      fold: {label: "Fold", type: text}
+      pixelDensity: {label: "Pixel Density", type: number, unit: "ppi", priority: true}
+      refreshRate: {label: "Refresh Rate", type: number, unit: "Hz", priority: true}
+      screenProtection: {label: "Screen Protection", type: text, priority: true}
+      screenResolution: {label: "Screen Resolution", type: text, priority: true}
+      screenSize: {label: "Screen Size", type: number, unit: "inch", priority: true}
+      touchScreen: {label: "Touch Screen", type: text}
+      displayColour: {label: "Display Colour", type: text}
+      brightness: {label: "Brightness", type: number, unit: "nits"}
+      hdr10HdrSupport: {label: "HDR10 HDR Support", type: text}
+      screenToBodyRatioCalculated: {label: "Screen To Body Ratio Calculated", type: number, unit: "percent"}
+      mainDisplay: {label: "Main Display", type: text}
+      mainDisplayResolution: {label: "Main Display Resolution", type: text}
+      mainDisplayScreenProtection: {label: "Main Display Screen Protection", type: text}
+      mainBezelLessDisplay: {label: "Main Bezel Less Display", type: text}
+      mainDisplayType: {label: "Main Display Type", type: text}
+      mainDisplaySize: {label: "Main Display Size", type: number, unit: "inch", aliases: [mainDisplayScreenSize]}
+      mainDisplayPeakBrightness: {label: "Main Display Peak Brightness", type: number, unit: "nits"}
+      mainDisplayHbmBrightness: {label: "Main Display HBM Brightness", type: number, unit: "nits"}
+      mainDisplayRefreshRate: {label: "Main Display Refresh Rate", type: number, unit: "Hz"}
+      mainDisplayAspectRatio: {label: "Main Display Aspect Ratio", type: text}
+      mainDisplayPixelDensity: {label: "Main Display Pixel Density", type: number, unit: "ppi"}
+      mainDisplayScreenToBodyRatioCalculated: {label: "Main Display Screen To Body Ratio Calculated", type: number, unit: "percent"}
+      mainDisplayScreenToBodyRatioClaimedByTheBrand: {label: "Main Display Screen To Body Ratio Claimed By The Brand", type: number, unit: "percent"}
+      touchSamplingRate: {label: "Touch Sampling Rate", type: number, unit: "Hz"}
+      pwmDimming: {label: "PWM Dimming", type: number, unit: "Hz"}
+      hbmBrightness: {label: "HBM Brightness", type: number, unit: "nits"}
+      screenToBodyRatioClaimedByTheBrand: {label: "Screen To Body Ratio Claimed By The Brand", type: number, unit: "percent"}
+  design:
+    label: "Design"
+    keys:
+      height: {label: "Height", type: number, unit: "mm"}
+      thickness: {label: "Thickness", type: number, unit: "mm", priority: true}
+      weight: {label: "Weight", type: number, unit: "g", priority: true}
+      width: {label: "Width", type: number, unit: "mm"}
+      buildMaterial: {label: "Build Material", type: text}
+      waterResistance: {label: "Water Resistance", type: text, priority: true, aliases: [waterproof]}
+      ruggedness: {label: "Ruggedness", type: text}
+      dimensions: {label: "Dimensions", type: text}
+      dimensionsUnfolded: {label: "Dimensions Unfolded", type: text}
+      dimensionsFolded: {label: "Dimensions Folded", type: text}
+      formFactor: {label: "Form Factor", type: text}
+  rearCamera:
+    label: "Rear Camera"
+    keys:
+      rearCameraAutofocus: {label: "Rear Camera Autofocus", type: text, aliases: [rearAutofocus, autofocus]}
+      rearCameraFeatures: {label: "Rear Camera Features", type: text, aliases: [cameraFeatures]}
+      rearCameraFlash: {label: "Rear Camera Flash", type: text, aliases: [rearFlash, flash]}
+      rearCameraImageResolution: {label: "Rear Camera Image Resolution", type: text, aliases: [rearImageResolution, imageResolution]}
+      rearCameraResolution: {label: "Rear Camera Resolution", type: number, unit: "MP", priority: true, aliases: [primaryCameraResolution]}
+      rearCameraSettings: {label: "Rear Camera Settings", type: text, aliases: [cameraSettings]}
+      rearCameraSetup: {label: "Rear Camera Setup", type: text, aliases: [mainCameraSetup, cameraType]}
+      rearCameraShootingModes: {label: "Rear Camera Shooting Modes", type: text, priority: true, aliases: [shootingModes]}
+      rearCameraVideoRecordingFeatures: {label: "Rear Camera Video Recording Features", type: text, aliases: [videoRecordingFeatures, videoRecordingFeature, rearCameraVideoFeatures, videoFeatures]}
+      rearCameraOis: {label: "Rear Camera OIS", type: text, aliases: [rearOis, ois]}
+      rearCameraSensor: {label: "Rear Camera Sensor", type: text}
+      ultraWideAngleCamera: {label: "Ultra Wide Angle Camera", type: text}
+      macroCamera: {label: "Macro Camera", type: text}
+      depthCamera: {label: "Depth Camera", type: text}
+      telephotoCamera: {label: "Telephoto Camera", type: text, aliases: [telephotoAngleCamera]}
+      telephotoCameraResolution: {label: "Telephoto Camera Resolution", type: text}
+      cameraResolutionSecondary: {label: "Camera Resolution Secondary", type: number, unit: "MP", aliases: [secondaryCamera]}
+      cameraResolutionTertiary: {label: "Camera Resolution Tertiary", type: text}
+      videoRecording: {label: "Video Recording", type: text, priority: true, aliases: [rearCameraVideoRecording, rearVideoRecording, videoRecordingRear, ideoRecording]}
+  frontCamera:
+    label: "Front Camera"
+    keys:
+      frontCameraResolution: {label: "Front Camera Resolution", type: number, unit: "MP", priority: true, aliases: [frontCameraResolutionPrimary]}
+      frontCameraSetup: {label: "Front Camera Setup", type: text, aliases: [frontCameraType]}
+      frontCameraVideoRecording: {label: "Front Camera Video Recording", type: text, aliases: [frontVideoRecording]}
+      frontCameraPhysicalAperture: {label: "Front Camera Physical Aperture", type: text}
+      frontCameraVideoRecordingFeatures: {label: "Front Camera Video Recording Features", type: text, aliases: [frontVideoRecordingFeatures]}
+      frontCameraAutofocus: {label: "Front Camera Autofocus", type: text, aliases: [frontAutofocus]}
+      frontCameraFlash: {label: "Front Camera Flash", type: text, aliases: [frontFlash]}
+      frontCameraFeatures: {label: "Front Camera Features", type: text}
+  battery:
+    label: "Battery"
+    keys:
+      batteryCapacity: {label: "Battery Capacity", type: number, unit: "mAh", priority: true}
+      quickCharging: {label: "Quick Charging", type: text, priority: true, aliases: [batteryQuickCharging]}
+      batteryType: {label: "Battery Type", type: text}
+      talktime: {label: "Talktime", type: number, unit: "hours"}
+      standbyTime: {label: "Standby Time", type: text}
+      batteryRemovable: {label: "Battery Removable", type: text, aliases: [removableBattery, userReplaceable]}
+      wirelessCharging: {label: "Wireless Charging", type: text, priority: true, aliases: [userWirelessCharging]}
+      wirelessReverseCharging: {label: "Wireless Reverse Charging", type: text}
+      batteryRating: {label: "Battery Rating", type: number}
+      usbTypeC: {label: "USB Type-C", type: text}
+      batteryLifePcMark: {label: "Battery Life PC Mark", type: number, unit: "hours"}
+      chargingTime: {label: "Charging Time", type: number, unit: "minutes"}
+      reverseCharging: {label: "Reverse Charging", type: text}
+  storage:
+    label: "Storage"
+    keys:
+      internalMemory: {label: "Internal Memory", type: number, unit: "GB", priority: true, aliases: [internalStorage, storage]}
+      userAvailableStorage: {label: "User Available Storage", type: number, unit: "GB"}
+      storageType: {label: "Storage Type", type: text, priority: true}
+      expandableMemory: {label: "Expandable Memory", type: text, priority: true, aliases: [externalStorage]}
+      usbOtgSupport: {label: "USB OTG Support", type: text, aliases: [usbOtg]}
+  network:
+    label: "Network"
+    keys:
+      bluetooth: {label: "Bluetooth", type: text}
+      gps: {label: "GPS", type: text}
+      networkSupport: {label: "Network Support", type: text, priority: true, aliases: [network]}
+      sim1: {label: "SIM1", type: number, unit: "G"}
+      sim2: {label: "SIM2", type: number, unit: "G"}
+      sim3: {label: "SIM3", type: text}
+      simType: {label: "SIM Type", type: text, priority: true}
+      simSlotS: {label: "SIM Slot S", type: text, priority: true}
+      sim1NetworkSupport: {label: "SIM1 Network Support", type: text}
+      sim2NetworkSupport: {label: "SIM2 Network Support", type: text}
+      sim15gBands4gBands: {label: "SIM1 5G Bands / 4G Bands", type: text, aliases: [sim14gBands]}
+      sim25gBands4gBands: {label: "SIM2 5G Bands / 4G Bands", type: text, aliases: [sim24gBands]}
+      voLTE: {label: "VoLTE", type: text, priority: true}
+      wiFi: {label: "Wi-Fi", type: text, priority: true}
+      wiFiFeatures: {label: "Wi Fi Features", type: text}
+      wiFiCalling: {label: "Wi Fi Calling", type: text}
+      usbConnectivity: {label: "USB Connectivity", type: text}
+      gprs: {label: "GPRS", type: text}
+      edge: {label: "Edge", type: text}
+      nfc: {label: "NFC", type: text}
+      sarValue: {label: "SAR Value", type: text}
+  multimedia:
+    label: "Multimedia"
+    keys:
+      fmRadio: {label: "FM Radio", type: text}
+      audioJack: {label: "Audio Jack", type: text}
+      loudspeaker: {label: "Loudspeaker", type: text}
+      audioFeatures: {label: "Audio Features", type: text, aliases: [audioFeature]}
+      stereoSpeakers: {label: "Stereo Speakers", type: text}
+      videoPlayer: {label: "Video Player", type: text}
+      music: {label: "Music", type: text}
+      ringTone: {label: "Ring Tone", type: text}
+      browser: {label: "Browser", type: text}
+      email: {label: "Email", type: text}
+      games: {label: "Games", type: text}
+      otherFacilities: {label: "Other Facilities", type: text}
+      phoneBook: {label: "Phone Book", type: text}
+      specialFeatures: {label: "Special Features", type: text}
+  sensors:
+    label: "Sensors"
+    keys:
+      fingerprint: {label: "Fingerprint", type: text, priority: true}
+      fingerprintSensorPosition: {label: "Fingerprint Sensor Position", type: text, priority: true}
+      fingerprintSensorType: {label: "Fingerprint Sensor Type", type: text}
+      accelerometer: {label: "Accelerometer", type: text}
+      gyroscope: {label: "Gyroscope", type: text}
+      proximitySensor: {label: "Proximity Sensor", type: text}
+      compass: {label: "Compass", type: text}
+      barometer: {label: "Barometer", type: text}
+      lightSensor: {label: "Light Sensor", type: text}
+      irisScanner: {label: "Iris Scanner", type: text}
+      faceUnlock: {label: "Face Unlock", type: text}
+      infrared: {label: "Infrared", type: text}
+      heartRateMonitor: {label: "Heart Rate Monitor", type: text}
+      temperatureSensor: {label: "Temperature Sensor", type: text}
+      sensors: {label: "Sensors", type: text}
+
+# Units the CMS offers (value: hint)
+units:
+  "inch": "inch (used for display size)"
+  "ppi": "ppi (pixels per inch, for pixel density)"
+  "Hz": "Hz (used for refresh rate or touch sampling rate)"
+  "nits": "nits (used for display brightness)"
+  "percent": "percent (used for screen-to-body ratio or battery level)"
+  "GHz": "GHz (used for CPU/GPU frequency or Wi-Fi band)"
+  "nm": "nm (used for chipset fabrication process)"
+  "bit": "bit (used for CPU architecture like 64-bit)"
+  "GB": "GB (used for RAM and internal storage)"
+  "MB": "MB (used for storage or file sizes)"
+  "TB": "TB (used for large storage like 1 TB phones)"
+  "MP": "MP (megapixels, used for camera resolution)"
+  "µm": "µm (microns, used for pixel size on camera sensors)"
+  "mm": "mm (used for focal length or device thickness)"
+  "x": "x (used for optical or digital zoom, like 10x)"
+  "mAh": "mAh (used for battery capacity)"
+  "W": "W (watts, used for fast charging and wireless charging)"
+  "minutes": "minutes (used for charge time or recording duration)"
+  "hours": "hours (used for battery life, playback time, etc.)"
+  "g": "g (grams, used for phone weight)"
+  "G": "G (Network related)"
+  "Mbps": "Mbps (used for network/data speeds)"
+  "dB": "dB (used for loudness, speaker output, etc.)"
+  "°": "° (degrees, used for field of view or viewing angle)"
+  "years": "years (used for OS/security update support)"
+  "steps": "steps (used for fitness tracking sensors)"
+  "°C": "°C (used for temperature sensors)"
+  "%": "% (used for battery or humidity or accuracy)"
+  "N/A": "N/A"

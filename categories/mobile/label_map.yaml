@@ -1,0 +1,73 @@
+# Phase 5: raw source label -> CMS spec key (keys.yaml), per spec source.
+#
+# Default rule (no entry needed): the label is camelCased the way the CMS form does it
+# ("SIM Slot(s)" -> simSlotS, "Screen to Body Ratio (calculated)" -> screenToBodyRatioCalculated)
+# and looked up in the mapped section, then keySpecs; key aliases count. This covers ~81% of
+# 91mobiles rows. Entries below handle the rest; anything still unmapped goes to the AI step,
+# and to clean_data.extras if the AI can't place it either.
+
+91mobiles:
+  sections:                      # 91mobiles section title -> CMS section
+    General: general
+    Performance: performance
+    Display: display
+    Design: design
+    Rear Camera: rearCamera
+    Front Camera: frontCamera
+    Battery: battery
+    Storage: storage
+    Network & Connectivity: network
+    Multimedia: multimedia
+    Sensors: sensors
+
+  labels:                        # "Section/Label": section.key  (overrides the default rule)
+    Battery/Capacity: battery.batteryCapacity
+    Display/Resolution: display.screenResolution
+    Display/Peak Brightness: display.brightness
+    Storage/Expandable Storage: storage.expandableMemory
+    Sensors/Fingerprint Sensor: sensors.fingerprint
+    Sensors/Other Sensors: sensors.sensors
+    Network & Connectivity/IR Blaster: sensors.infrared
+    Network & Connectivity/SIM 1: network.sim15gBands4gBands     # 91mobiles puts the band list here
+    Network & Connectivity/SIM 2: network.sim25gBands4gBands
+    Front Camera/Flash: frontCamera.frontCameraFlash
+    Front Camera/Autofocus: frontCamera.frontCameraAutofocus
+    Front Camera/Video Recording: frontCamera.frontCameraVideoRecording
+    Front Camera/Video Recording Features: frontCamera.frontCameraVideoRecordingFeatures
+    Rear Camera/Settings: rearCamera.rearCameraSettings
+    # Keys added to the CMS on 2026-12-17 for rows that used to be extras:
+    Performance/AnTuTu Score: performance.antutuScore
+    Performance/Cooling Technology: performance.coolingTechnology
+    Display/Touch Sampling Rate: display.touchSamplingRate
+    Display/PWM Dimming: display.pwmDimming
+    Display/HBM Brightness: display.hbmBrightness
+    Display/Screen to Body Ratio (claimed by the brand): display.screenToBodyRatioClaimedByTheBrand
+    Battery/Battery Life (PC Mark): battery.batteryLifePcMark          # "16h 09m" -> 16.15 hours
+    Battery/Charging Time (20% to 100%): battery.chargingTime          # "1h 35m" -> 95 minutes
+    Battery/Reverse Charging: battery.reverseCharging
+    # Keypad phones: 91mobiles lists these under Sensors; the CMS keys are in multimedia
+    Sensors/Other Facilities: multimedia.otherFacilities
+    Sensors/Phone Book: multimedia.phoneBook
+    Sensors/Games: multimedia.games
+    Sensors/Browser: multimedia.browser
+    Multimedia/Special Features: multimedia.specialFeatures      # CMS key added 2026-12-17
+    # Handled by special parsers in core/cleaner.py (camera lens tables):
+    Rear Camera/Resolution: "@rear_lenses"
+    Front Camera/Resolution: "@front_lenses"
+
+  # No CMS key exists for these; kept in clean_data.extras for editors, never sent to the AI.
+  extras: []
+
+# "Other Sensors" text -> individual sensor keys set to "Yes"
+sensor_words:
+  light sensor: lightSensor
+  ambient light: lightSensor
+  proximity: proximitySensor
+  accelerometer: accelerometer
+  compass: compass
+  gyroscope: gyroscope
+  barometer: barometer
+  infrared: infrared
+  temperature: temperatureSensor
+  heart rate: heartRateMonitor
+  iris: irisScanner
